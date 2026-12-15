@@ -78,6 +78,24 @@ test('HTML directives and textarea decoding use the published parser', async () 
   assert.equal(decoded.html, '<textarea>&</textarea>')
 })
 
+test('a plugin can edit a plaintext ancestor without appending visible end tags', async () => {
+  const result = await posthtml(tree => tree.match({ tag: 'main' }, node => {
+    assert.equal(node.content[0].plaintext, true)
+    return { ...node, tag: 'article' }
+  })).process('<main><plaintext>raw </plaintext><b>still text</b>')
+
+  assert.equal(result.html, '<article><plaintext>raw </plaintext><b>still text</b>')
+})
+
+test('SVG CDATA survives parsing, a tree walk and rendering', () => {
+  const input = '<svg><text><![CDATA[a < b && c]]></text></svg>'
+  const result = posthtml(tree => tree.walk(node =>
+    typeof node === 'string' ? node.replace('a < b', 'x < y') : node
+  )).process(input, { sync: true })
+
+  assert.equal(result.html, '<svg><text><![CDATA[x < y && c]]></text></svg>')
+})
+
 test('messages and original source survive a replacement root', async () => {
   const source = '<p>content</p>'
   const result = await posthtml([
