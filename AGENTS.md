@@ -24,14 +24,14 @@ This file is the cross-package guide. The sibling guides also contain standalone
 
 ```text
 htmlparser2 -> posthtml-parser -> posthtml
-is-json -> posthtml-render -> posthtml
+is-json -> published posthtml-render 3.x -> posthtml
 ```
 
-The renderer has its own runtime dependencies. Parser is a development-only round-trip fixture there, and its declarations use self-contained structural AST types (published since 3.1.0). Do not introduce a parser runtime dependency into the renderer.
+Published renderer 3.1.2 still depends on `is-json`. Current renderer sources have no runtime dependencies and no parser dependency at all: they are plain JavaScript with hand-maintained declarations that use self-contained structural AST types (published since 3.1.0). Do not introduce a parser dependency into the renderer. The goal for the next major line is no third-party runtime dependency under `posthtml`.
 
 - Derive runtime Node.js requirements from actual runtime dependencies and synchronous CommonJS/ESM loading. Development tools do not determine the public runtime minimum.
 - The current integration uses published `posthtml-parser ^0.13.2` and `posthtml-render ^3.1.2`; manifests and npm metadata are authoritative when updating this baseline.
-- Use Node.js 24, selected by each repository's `.nvmrc`, for development in all three repositories. Renderer now uses `tsc`, ESLint, c8 and native Node.js tests, while retaining Node.js `>=12` for consumers. Its CI runs the complete packed suite on Node.js 12.0/12/14/16/18/20/22/24/26; follow each repository's own guide and scripts.
+- Use Node.js 24, selected by each repository's `.nvmrc`, for development in all three repositories. Renderer sources are plain JavaScript checked with ESLint, c8 and native Node.js tests, while retaining Node.js `>=12` for consumers; keep them within the syntax Node.js 12 supports. Its CI runs the complete packed suite on Node.js 12.0/12/14/16/18/20/22/24/26; follow each repository's own guide and scripts.
 - A parser AST or declaration change must be checked against both renderer consumption and the core pipeline. A renderer change must be checked against parser output and core rendering options.
 - Publish changed leaf packages before updating/publishing the core dependency ranges. A leaf with only contributor documentation changes needs no npm release.
 
