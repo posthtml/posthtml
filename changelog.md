@@ -1,16 +1,20 @@
 ## Unreleased
 
+## 0.17.0 (2026-12-15)
+
 ### Breaking Changes
 
-* Upgrade `posthtml-parser` to `^0.13.0`, backed by `htmlparser2` 12.
+* Upgrade `posthtml-parser` from `^0.11.0` to `^0.13.2`, backed by `htmlparser2` 12, and `posthtml-render` from `^3.0.0` to `^3.1.2`.
 * Require Node.js `^20.19.0 || >=22.12.0`, following the runtime dependency chain.
 * With `decodeEntities: true`, entities in `textarea` content are decoded by the updated parser.
+* Plugins no longer receive arbitrary properties set on the processor instance, only the tree API listed below.
 
 ### Bug Fixes
 
 * Custom `parser` and `render` options apply only to their `process()` call. Previously they replaced the default parser and renderer for every later call in the process, including other PostHTML instances.
-* Plugins get per-call `tree.options`, `tree.source`, `tree.parser` and `tree.render`, so concurrent `process()` calls on one instance no longer see each other's settings. Only the tree API (`walk`, `match`, `parser`, `render`, `options`, `messages`, `source`, `plugins`, `version`, `name`) is copied to the tree; other properties set on the processor instance are not.
+* Plugins get per-call `tree.options`, `tree.source`, `tree.parser` and `tree.render`, so concurrent `process()` calls on one instance no longer see each other's settings. Only the tree API (`walk`, `match`, `parser`, `render`, `options`, `messages`, `source`, `plugins`, `version`, `name`) is copied to the tree.
 * Sync mode now passes render options and `messages` to the result when there are no plugins or the last plugin returns a new tree.
+* CDATA sections inside SVG keep their markers. A `<plaintext>` element that runs to the end of the document gets `plaintext: true` from the parser, and closing tags are no longer appended after it.
 * Types: `process()` with `sync: true` returns the result instead of a Promise ([#403](https://github.com/posthtml/posthtml/issues/403)).
 * Types: `Options` include `posthtml-parser` and `posthtml-render` options ([#377](https://github.com/posthtml/posthtml/issues/377)).
 * Types: `walk`/`match` callbacks may return `null`, `undefined`, `false` or a string to remove or replace a node ([#379](https://github.com/posthtml/posthtml/issues/379)).

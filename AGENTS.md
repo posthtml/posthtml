@@ -27,10 +27,10 @@ htmlparser2 -> posthtml-parser -> posthtml
 is-json -> posthtml-render -> posthtml
 ```
 
-The renderer has its own runtime dependencies. In current renderer sources, parser is a development-only round-trip fixture and generated declarations use self-contained structural AST types. Published renderer 3.0.0 predates that declaration/tooling refresh and still references parser types; distinguish published packages from local candidates when checking consumers. Do not introduce a parser runtime dependency into the renderer.
+The renderer has its own runtime dependencies. Parser is a development-only round-trip fixture there, and its declarations use self-contained structural AST types (published since 3.1.0). Do not introduce a parser runtime dependency into the renderer.
 
 - Derive runtime Node.js requirements from actual runtime dependencies and synchronous CommonJS/ESM loading. Development tools do not determine the public runtime minimum.
-- The current integration uses published `posthtml-parser ^0.13.0` and `posthtml-render ^3.0.0`; manifests and npm metadata are authoritative when updating this baseline.
+- The current integration uses published `posthtml-parser ^0.13.2` and `posthtml-render ^3.1.2`; manifests and npm metadata are authoritative when updating this baseline.
 - Use Node.js 24, selected by each repository's `.nvmrc`, for development in all three repositories. Renderer now uses `tsc`, ESLint, c8 and native Node.js tests, while retaining Node.js `>=12` for consumers. Its CI runs the complete packed suite on Node.js 12.0/12/14/16/18/20/22/24/26; follow each repository's own guide and scripts.
 - A parser AST or declaration change must be checked against both renderer consumption and the core pipeline. A renderer change must be checked against parser output and core rendering options.
 - Publish changed leaf packages before updating/publishing the core dependency ranges. A leaf with only contributor documentation changes needs no npm release.
@@ -82,9 +82,9 @@ CI checks on Node.js 24, then runs these packed tests on both minimum runtimes a
 - Callback dispatch depends on function arity. Do not wrap callback plugins in a way that changes their effective signature.
 - `.html` is a lazy getter. Later tree changes must remain visible when it is read again.
 - Tree helpers are synchronous and are attached to the root. Traversal callbacks can see text as well as elements; nested nodes are not automatically processor instances.
-- Parser defaults preserve case and entities. Comments/directives are strings; attribute and source-location behavior is part of the public contract.
+- Parser defaults preserve case and entities. Comments/directives are strings; attribute and source-location behavior is part of the public contract. A `<plaintext>` element that runs to the end of the source carries `plaintext: true`, and the renderer emits nothing after it.
 - Renderer options control quoting, JSON attributes, boolean attributes, void tags and `tag: false` unwrapping. Test exact HTML rather than only checking that rendering succeeds.
-- Use a fresh processor for independent tests. Options/source/messages are instance state, and custom parser/render selection also currently has module-level state. Isolate override tests; fix state/reuse bugs as focused, reproduced changes rather than incidental dependency cleanup.
+- Use a fresh processor for independent tests. `messages` is shared by all calls on an instance, and `options` and `source` hold the last call. Custom `parser` and `render` options are scoped to their `process()` call. Isolate override tests; fix state/reuse bugs as focused, reproduced changes rather than incidental dependency cleanup.
 
 ## Commits and releases
 
