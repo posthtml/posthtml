@@ -42,6 +42,15 @@ console.log(result.html)
 
 `process()` returns a Promise by default. If every plugin is synchronous, use `process(input, { sync: true })` to get the result immediately.
 
+### Build workflows
+
+| Where you have HTML | Example |
+| --- | --- |
+| Vite entry points | [Remove test attributes during production builds](#strip-test-attributes-from-production-html-with-vite) |
+| Static output from Astro, Next.js or Nuxt | [Check every page for duplicate IDs with Node.js or `tsx`](docs/integrations.md#check-a-static-export) |
+| Eleventy pages | [Lazy-load embedded videos after template rendering](docs/integrations.md#transform-eleventy-pages) |
+| MJML email | [Make links absolute before sending](docs/integrations.md#prepare-links-in-mjml-email) |
+
 ### Include a shared header in a static page
 
 Create `header.html` next to your script with `<header>Site navigation</header>`. Read it once in the async plugin. The callbacks passed to `tree.match()` and `tree.walk()` run synchronously.
@@ -136,6 +145,8 @@ const { messages } = await posthtml([checkAlt]).process(input, {
 for (const message of messages) console.error(message)
 if (messages.length) process.exitCode = 1
 ```
+
+Add `"check:html": "node check-alt.mjs dist/index.html"` to `scripts` in `package.json`. Run `npm run check:html` or `pnpm run check:html` after the build.
 
 ### Directives
 
