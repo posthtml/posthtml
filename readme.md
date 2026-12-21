@@ -17,11 +17,13 @@ For usage questions, visit [Discussions](https://github.com/posthtml/posthtml/di
 
 ## Install
 
-Requires Node.js `^20.19.0 || >=22.12.0`, matching the synchronous loading requirements of `posthtml-parser` and its `htmlparser2` backend.
+Requires Node.js `^20.19.0 || >=22.12.0`.
 
 ```bash
 npm i -D posthtml
 ```
+
+See the [PostHTML 1.0 migration guide](https://github.com/posthtml/posthtml/blob/master/docs/migration-1.0.md) for the release candidate, plugin compatibility and changes to HTML parsing.
 
 ## Usage
 

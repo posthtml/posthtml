@@ -13,8 +13,8 @@ These are three independent Git repositories, normally checked out as siblings:
 | Repository | Responsibility | Main files |
 | --- | --- | --- |
 | `posthtml` | Plugin pipeline, tree helpers and lazy processing results | `lib/index.js`, `lib/api.js`, `types/posthtml.d.ts` |
-| `posthtml-parser` | Adapt htmlparser2 events to the PostHTML tree | `src/index.ts`, `src/location-tracker.ts` |
-| `posthtml-render` | Serialize the tree, attributes and single tags | `src/index.ts` |
+| `posthtml-parser` | Build a PostHTML tree from an HTML/XML string | `src/engine/index.js`, `src/engine/index.d.ts` |
+| `posthtml-render` | Serialize the tree, attributes and single tags | `src/index.js`, `types/posthtml-render.d.ts` |
 
 Read the target repository's `AGENTS.md`, contributor instructions, `package.json` and Git status before changing it. Discover the actual checkout paths; a sibling may be absent. Keep changes, branches, commits and release artifacts scoped to their owning repository. Preserve pre-existing work.
 
@@ -23,14 +23,14 @@ This file is the cross-package guide. The sibling guides also contain standalone
 ## Dependency direction and compatibility
 
 ```text
-htmlparser2 -> posthtml-parser -> posthtml
-is-json -> published posthtml-render 3.x -> posthtml
+posthtml-parser 1.x -> posthtml 1.x
+posthtml-render 4.x -> posthtml 1.x
 ```
 
-Published renderer 3.1.2 still depends on `is-json`. Current renderer sources have no runtime dependencies and no parser dependency at all: they are plain JavaScript with hand-maintained declarations that use self-contained structural AST types (published since 3.1.0). Do not introduce a parser dependency into the renderer. The goal for the next major line is no third-party runtime dependency under `posthtml`.
+Both candidate packages ship plain JavaScript and self-contained declarations with no runtime dependencies. The parser compares its output with the published 0.13.2 adapter in development. Keep `htmlparser2` out of the runtime path and avoid adding any parser dependency to the renderer.
 
 - Derive runtime Node.js requirements from actual runtime dependencies and synchronous CommonJS/ESM loading. Development tools do not determine the public runtime minimum.
-- The current integration uses published `posthtml-parser ^0.13.2` and `posthtml-render ^3.1.2`; manifests and npm metadata are authoritative when updating this baseline.
+- Pin exact prerelease versions in the core candidate after verifying them on npm. Manifests and npm metadata are authoritative for the installed versions.
 - Use Node.js 24, selected by each repository's `.nvmrc`, for development in all three repositories. Renderer sources are plain JavaScript checked with ESLint, c8 and native Node.js tests, while retaining Node.js `>=12` for consumers; keep them within the syntax Node.js 12 supports. Its CI runs the complete packed suite on Node.js 12.0/12/14/16/18/20/22/24/26; follow each repository's own guide and scripts.
 - A parser AST or declaration change must be checked against both renderer consumption and the core pipeline. A renderer change must be checked against parser output and core rendering options.
 - Publish changed leaf packages before updating/publishing the core dependency ranges. A leaf with only contributor documentation changes needs no npm release.

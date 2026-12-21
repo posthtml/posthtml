@@ -1,5 +1,11 @@
 ## Unreleased
 
+### PostHTML 1.0 release candidate
+
+* Use the direct PostHTML parser and the JavaScript renderer. The production dependency tree contains only PostHTML, `posthtml-parser` and `posthtml-render`. Node.js support stays at `^20.19.0 || >=22.12.0`.
+* **Breaking:** the default parser no longer accepts `Tokenizer`. Use the per-call `parser` option for a custom adapter. Import the parser and renderer from their package roots; their `dist/` paths are gone. See the [migration guide](docs/migration-1.0.md).
+* Preserve buttons inside customizable selects ([#408](https://github.com/posthtml/posthtml/issues/408)). Check the new tree structure for omitted end tags, incomplete tags, mixed-case SVG/MathML roots and CDATA at HTML integration points.
+
 ## 0.17.0 (2026-12-15)
 
 ### Breaking Changes
