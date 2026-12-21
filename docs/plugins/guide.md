@@ -34,7 +34,7 @@ Of course, you are welcome to write documentation in other languages; just name 
 
 The plugin's README.md must contain example input and output HTML. A clear example is the best way to describe how your plugin works.
 
-The first section of the README.md is a good place to put examples. See [posthtml-expressions](https://github.com/posthtml/posthtml-expressions) for an example.
+Put a runnable example near the top of your README. Include any files it reads and show the expected HTML.
 
 Of course, this guideline does not apply if your plugin does not transform the HTML.
 

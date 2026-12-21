@@ -1,19 +1,8 @@
 # PostHTML <img align="right" width="220" height="200" alt="PostHTML" src="https://raw.githubusercontent.com/posthtml/posthtml/master/logo.svg">
 
-PostHTML is a tool for transforming HTML/XML with JS plugins. PostHTML itself is very small. It includes only a HTML parser, a HTML node tree API and a node tree stringifier.
+PostHTML transforms HTML and XML with JavaScript plugins. It parses a string into a tree, runs your plugins in order and renders the result when you read `result.html`.
 
-All HTML transformations are made by plugins. And these plugins are just small plain JS functions, which receive a HTML node tree, transform it, and return a modified tree.
-
-See the [documentation](https://github.com/posthtml/posthtml/tree/master/docs) for the processor API, tree format and plugin guides.
-
-For usage questions, visit [Discussions](https://github.com/posthtml/posthtml/discussions). Report bugs and propose features through [Issues](https://github.com/posthtml/posthtml/issues/new/choose).
-
-### Dependencies
-
-| Name | Description |
-|:----:|:-----------:|
-|[posthtml-parser](https://github.com/posthtml/posthtml-parser)| Parser HTML/XML to PostHTMLTree |
-|[posthtml-render](https://github.com/posthtml/posthtml-render)| Render PostHTMLTree to HTML/XML |
+[Documentation](https://github.com/posthtml/posthtml/tree/master/docs) · [Discussions](https://github.com/posthtml/posthtml/discussions) · [Report an issue](https://github.com/posthtml/posthtml/issues/new/choose)
 
 ## Install
 
@@ -27,165 +16,142 @@ See the [PostHTML 1.0 migration guide](https://github.com/posthtml/posthtml/blob
 
 ## Usage
 
-### API
+Save the examples as `.mjs` files or set `"type": "module"` in `package.json`. For CommonJS, use `const posthtml = require('posthtml')`.
 
-The examples below use ES modules. Save them as `.mjs` files or set `"type": "module"` in your project's `package.json`, and install the plugins used in each example.
+### Lazy-load selected images
 
-**Sync**
-
-```js
-import posthtml from 'posthtml'
-
-const customElements = () => (tree) => {
-  tree.match({ tag: /^(component|title|text)$/ }, (node) => ({
-    tag: 'div',
-    attrs: { class: node.tag },
-    content: node.content
-  }))
-}
-
-const html = `
-  <component>
-    <title>Super Title</title>
-    <text>Awesome Text</text>
-  </component>
-`
-
-const result = posthtml()
-  .use(customElements())
-  .process(html, { sync: true })
-  .html
-
-console.log(result)
-```
-
-```html
-<div class="component">
-  <div class="title">Super Title</div>
-  <div class="text">Awesome Text</div>
-</div>
-```
-
-> :warning: Async Plugins can't be used in sync mode and will throw an Error. It's recommended to use PostHTML asynchronously whenever possible.
-
-**Async**
+Mark below-the-fold images with `data-lazy`. This plugin removes the marker and respects any existing `loading` value.
 
 ```js
 import posthtml from 'posthtml'
-import include from 'posthtml-include'
-import expressions from 'posthtml-expressions'
 
-const html = `
-  <include src="header.html"></include>
-  <h1>{{ title }}</h1>
-`
-
-posthtml([
-  include({ root: './src' }),
-  expressions({ locals: { title: 'Hello PostHTML' } })
-])
-  .process(html/*, options */)
-  .then((result) => console.log(result.html))
-```
-
-```html
-<header>Site header</header>
-<h1>Hello PostHTML</h1>
-```
-
-**Directives**
-
-```js
-import posthtml from 'posthtml'
-import expressions from 'posthtml-expressions'
-
-const php = `
-  <h1>{{ title }}</h1>
-  <p><?php echo $article; ?></p>
-`
-
-posthtml([expressions({ locals: { title: 'Hello PostHTML' } })])
-  .process(php, {
-    directives: [
-      { name: '?php', start: '<', end: '>' }
-    ]
-  })
-  .then((result) => console.log(result.html))
-```
-
-```html
-<h1>Hello PostHTML</h1>
-<p><?php echo $article; ?></p>
-```
-
-### [CLI](https://npmjs.com/package/posthtml-cli)
-
-```bash
-npm i posthtml-cli
-```
-
-```json
-"scripts": {
-  "posthtml": "posthtml -o output.html -i input.html -c config.json"
-}
-```
-
-```bash
-npm run posthtml
-```
-
-### [Gulp](https://gulpjs.com)
-
-```bash
-npm i -D gulp-posthtml
-```
-
-```js
-import gulp from 'gulp'
-import posthtml from 'gulp-posthtml'
-import include from 'posthtml-include'
-
-const { task, src, dest } = gulp
-
-task('html', () => {
-  const plugins = [include({ root: 'src' })]
-  const options = {}
-
-  return src('src/**/*.html')
-    .pipe(posthtml(plugins, options))
-    .pipe(dest('build/'))
+const lazyImages = tree => tree.match({ tag: 'img', attrs: { 'data-lazy': true } }, node => {
+  delete node.attrs['data-lazy']
+  node.attrs.loading ??= 'lazy'
+  return node
 })
+
+const input = '<img src="coast.jpg" alt="Rocky coast" data-lazy>'
+const result = await posthtml([lazyImages]).process(input)
+console.log(result.html)
 ```
 
-### [Webpack](https://webpack.js.org)
-
-```bash
-npm i -D html-loader posthtml-loader
+```html
+<img src="coast.jpg" alt="Rocky coast" loading="lazy">
 ```
 
-**webpack.config.js**
+`process()` returns a Promise by default. If every plugin is synchronous, use `process(input, { sync: true })` to get the result immediately.
+
+### Include a shared header in a static page
+
+Create `header.html` next to your script with `<header>Site navigation</header>`. Read it once in the async plugin. The callbacks passed to `tree.match()` and `tree.walk()` run synchronously.
 
 ```js
-import include from 'posthtml-include'
+import { readFile } from 'node:fs/promises'
+import posthtml from 'posthtml'
+
+async function includeHeader(tree) {
+  const header = await readFile(new URL('./header.html', import.meta.url), 'utf8')
+  tree.match({ tag: 'site-header' }, () => tree.parser(header.trim()))
+}
+
+const page = '<site-header></site-header><main>Welcome</main>'
+const result = await posthtml([includeHeader]).process(page)
+console.log(result.html)
+```
+
+```html
+<header>Site navigation</header><main>Welcome</main>
+```
+
+### Strip test attributes from production HTML with Vite
+
+In an existing Vite project, add this plugin to `vite.config.mjs`. It runs on HTML entry points during `vite build`. The dev server keeps `data-testid` for browser tests.
+
+```js
+import posthtml from 'posthtml'
+
+const stripTestIds = tree => tree.walk(node => {
+  if (node.attrs) delete node.attrs['data-testid']
+  return node
+})
 
 export default {
-  module: {
-    rules: [
-      {
-        test: /\.html$/,
-        use: [
-          'html-loader',
-          {
-            loader: 'posthtml-loader',
-            options: {
-              plugins: [include({ root: 'src' })]
-            }
-          }
-        ]
-      }
-    ]
-  }
+  plugins: [{
+    name: 'strip-html-test-ids',
+    apply: 'build',
+    async transformIndexHtml(html) {
+      const result = await posthtml([stripTestIds]).process(html)
+      return result.html
+    }
+  }]
 }
+```
+
+### Set the page language after server-side rendering
+
+For a server that returns a complete HTML document, set `lang` on the root element and send a matching `Content-Language` header. Install `posthtml` as a production dependency for this use case.
+
+```js
+import posthtml from 'posthtml'
+
+export function pageResponse(html, locale) {
+  const lang = locale === 'fr' ? 'fr' : 'en'
+  const setLanguage = tree => tree.match({ tag: 'html' }, node => {
+    node.attrs = { ...node.attrs, lang }
+    return node
+  })
+
+  const result = posthtml([setLanguage]).process(html, { sync: true })
+  return new Response(result.html, {
+    headers: { 'Content-Type': 'text/html; charset=utf-8', 'Content-Language': lang }
+  })
+}
+```
+
+### Report missing image descriptions in CI
+
+Save this as `check-alt.mjs` and run `node check-alt.mjs dist/index.html`. It reports each missing `alt` with its line and column and exits with a nonzero status. Decorative images with `alt=""` pass.
+
+```js
+import { readFile } from 'node:fs/promises'
+import posthtml from 'posthtml'
+
+const file = process.argv[2]
+const checkAlt = tree => tree.match({ tag: 'img' }, node => {
+  if (node.attrs?.alt === undefined) {
+    const { line, column } = node.location.start
+    tree.messages.push(`${file}:${line}:${column} Missing alt attribute`)
+  }
+  return node
+})
+
+const input = await readFile(file, 'utf8')
+const { messages } = await posthtml([checkAlt]).process(input, {
+  sourceLocations: true,
+  lowerCaseTags: true,
+  lowerCaseAttributeNames: true
+})
+
+for (const message of messages) console.error(message)
+if (messages.length) process.exitCode = 1
+```
+
+### Directives
+
+Keep PHP instructions intact when processing a template:
+
+```js
+import posthtml from 'posthtml'
+
+const result = await posthtml().process('<p><?php echo $article; ?></p>', {
+  directives: [{ name: '?php', start: '<', end: '>' }]
+})
+console.log(result.html)
+```
+
+```html
+<p><?php echo $article; ?></p>
 ```
 
 ## Custom parser and renderer
@@ -194,11 +160,7 @@ PostHTML uses [posthtml-parser](https://github.com/posthtml/posthtml-parser) and
 
 ## Plugins
 
-In case you want to develop your own plugin, we recommend using [posthtml-plugin-starter][plugin] to get started.
-
-See the [plugins catalog](https://posthtml.github.io/posthtml-plugins/).
-
-[plugin]: https://github.com/posthtml/posthtml-plugin-starter
+Browse the [plugin catalog](https://posthtml.github.io/posthtml-plugins/) or learn [how to write a plugin](https://github.com/posthtml/posthtml/blob/master/docs/plugins/index.md).
 
 ## Contributing
 
@@ -207,6 +169,3 @@ Use Node.js 24 from `.nvmrc` and run `npm run check`. See the [contributor guide
 ## Contributors
 
 [View all contributors on GitHub](https://github.com/posthtml/posthtml/graphs/contributors).
-
-[chat]: https://badges.gitter.im/posthtml/PostHTML.svg
-[chat-url]: https://gitter.im/posthtml/posthtml?utm_source=badge&utm_medium=badge&utm_campaign=pr-badge&utm_content=badge"
