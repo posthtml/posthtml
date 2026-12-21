@@ -204,27 +204,6 @@ See the [plugins catalog](https://posthtml.github.io/posthtml-plugins/).
 
 Use Node.js 24 from `.nvmrc` and run `npm run check`. See the [contributor guide](https://github.com/posthtml/posthtml/blob/master/.github/contributing.md) for commands and releases, and [AGENTS.md](https://github.com/posthtml/posthtml/blob/master/AGENTS.md) for coordinated work on PostHTML, its parser and renderer.
 
-## Maintainers
-
-<table>
-  <tbody>
-   <tr>
-    <td align="center">
-      <img width="150" height="150"
-      src="https://avatars0.githubusercontent.com/u/2789192?s=460&v=4">
-      <br />
-      <a href="https://github.com/scrum">Ivan Demidov</a>
-    </td>
-    <td align="center">
-      <img width="150" height="150"
-      src="https://avatars.githubusercontent.com/u/1510217?v=3&s=150">
-      <br />
-      <a href="https://github.com/voischev">Ivan Voischev</a>
-    </td>
-   </tr>
-  </tbody>
-</table>
-
 ## Contributors
 
 [View all contributors on GitHub](https://github.com/posthtml/posthtml/graphs/contributors).
