@@ -27,7 +27,7 @@ The public declarations in `types/posthtml.d.ts` are maintained by hand. Add con
 
 Read [AGENTS.md](../AGENTS.md) for the three-repository map and cross-package protocol. Inspect each repository's own instructions and Git status before editing it.
 
-The Node.js runtime minimum follows `posthtml-parser`, its `htmlparser2` backend, and `posthtml-render`, including synchronous module-loading requirements. New development tools do not by themselves raise the version required by users.
+The Node.js runtime minimum follows the code and dependencies loaded by the three packages, including synchronous module-loading requirements. New development tools do not by themselves raise the version required by users.
 
 Check and pack local parser/renderer candidates first. Then test the core tarball with the relevant leaf flags:
 

@@ -1,90 +1,61 @@
 # Plugins
 
-A PostHTML plugin is a simple function with a single argument.
-
-> Use [posthtml-plugin-starter][plugin-starter] to create a new plugin.
+A PostHTML plugin receives the HTML tree. It can run synchronously, return a
+Promise or take a second argument for a completion callback. Save each example
+as a separate ES module and pass the exported function to `posthtml([plugin])`.
 
 ## Synchronous
 
 ```js
-export default function postHTMLPluginName(tree) {
-  // do something for tree
-  tree.match({ tag: 'img' }, (node) => {
-    node = Object.assign(node, { attrs: { class: 'img-wrapped' } })
-
-    return {
-      tag: 'span',
-      attrs: { class: 'img-wrapper' },
-      content: node
-    }
-  })
+export default function wrapImages(tree) {
+  tree.match({ tag: 'img' }, node => ({
+    tag: 'span',
+    attrs: { class: 'img-wrapper' },
+    content: node
+  }))
 }
 ```
 
 ## Asynchronous
 
+For a callback-based API, declare both `tree` and `done`. This plugin reads a
+local build ID and adds it to the root element. It calls `done` once, even
+when the document contains no `<html>` tag.
+
 ```js
-import request from 'request'
+import { readFile } from 'node:fs'
 
-export default function postHTMLPluginName(tree, cb) {
-  let tasks = 0
+export default function stampBuild(tree, done) {
+  readFile(new URL('./build-id.txt', import.meta.url), 'utf8', (error, id) => {
+    if (error) return done(error)
 
-  tree.match({ tag: 'a' }, (node) => {
-    // skip local anchors
-    if (!/^(https?:)?\/\//.test(node.attrs.href)) {
+    tree.match({ tag: 'html' }, node => {
+      node.attrs = { ...node.attrs, 'data-build': id.trim() }
       return node
-    }
-
-    request.head(node.attrs.href, (err, resp) => {
-      if (err) return done()
-
-      if (resp.statusCode >= 400) {
-        node.attrs.class += ' Erroric'
-      }
-
-      if (resp.headers.contentType) {
-        node.attrs.class += ' content-type_' + resp.headers.contentType
-      }
-
-      done()
     })
-
-    tasks += 1
-
-    return node
+    done(null, tree)
   })
-
-  function done() {
-    tasks -= 1
-
-    if (!tasks) cb(null, tree)
-  }
 }
 ```
 
 ## Asynchronous with async/await
 
-`walk` and `match` callbacks are synchronous: they cannot `await`. Collect the
-nodes first, then do the async work and update them. A plugin that returns a
-Promise must run in async mode (the default).
+`walk` and `match` callbacks are synchronous. Await the data in the plugin
+before visiting nodes. For example, use a build manifest such as
+`{"/logo.svg": "/assets/logo.8a9b.svg"}` to update asset URLs.
 
 ```js
-export default function plugin() {
-  return async function (tree) {
-    const nodes = []
+import { readFile } from 'node:fs/promises'
 
-    tree.match({ tag: 'user-info' }, (node) => {
-      nodes.push(node)
-      return node
-    })
+export default async function assetUrls(tree) {
+  const file = new URL('./assets.json', import.meta.url)
+  const assets = JSON.parse(await readFile(file, 'utf8'))
 
-    await Promise.all(nodes.map(async (node) => {
-      const response = await fetch(`https://example.com/api/users/${node.attrs['data-user-id']}`)
-
-      node.tag = 'div'
-      node.content = tree.parser(await response.text())
-    }))
-  }
+  tree.match({ tag: 'img' }, node => {
+    const src = node.attrs?.src
+    if (src && Object.hasOwn(assets, src)) node.attrs.src = assets[src]
+    return node
+  })
 }
 ```
 
@@ -115,19 +86,19 @@ if it was changed in place.
 | the node | the node is kept, with all changes made in place |
 | a new node or a string | replaces the node |
 | an array of nodes and strings | replaces the node with several nodes |
-| `null`, `undefined`, `false` or `''` | removes the node |
+| `null`, `undefined`, `false` or `''` | omits the node from rendered HTML |
 
-A missing `return` removes the node. `walk` also visits text nodes (strings),
-so return them too:
+The returned value stays in the tree until rendering. Use `''` to remove a
+node when another plugin will call `match()`: matching an object against a
+`null` entry can throw. `walk()` also visits text nodes, so return them too:
 
 ```js
-tree.walk((node) => {
-  if (node.attrs && node.attrs['data-remove'] !== undefined) {
-    return null
-  }
-
-  return node
-})
+export default function removeDrafts(tree) {
+  tree.walk(node => {
+    if (node?.attrs?.['data-remove'] !== undefined) return ''
+    return node
+  })
+}
 ```
 
 Returned nodes are walked again. Do not put the current node back into an
@@ -136,50 +107,40 @@ would match it again forever. To wrap a node, pass it as the content directly:
 `{ tag: 'span', content: node }`.
 
 ## Messages
-> Tree messages to store and pass metadata between plugins
+
+A plugin can report file dependencies to the build tool through `result.messages`.
 
 ```js
-export default function plugin(options = {}) {
-  return function (tree) {
-    tree.messages.push({
-      type: 'dependency',
-      file: 'path/to/dependency.html',
-      from: tree.options.from
-    })
-
-    return tree
-  }
+export default function trackHeader(tree) {
+  tree.messages.push({
+    type: 'dependency',
+    file: 'header.html',
+    from: tree.options.from
+  })
 }
 ```
 
 ## parser
-> Tree method parsing string inside plugins.
+
+Use `tree.parser` to turn a trusted HTML fragment into nodes so later plugins
+can transform them.
 
 ```js
-export default function plugin(options = {}) {
-  return function (tree) {
-    tree.match({ tag: 'include' }, function (node) {
-      node.tag = false
-      node.content = tree.parser(fs.readFileSync(node.attr.src))
-      return node
-    })
-
-    return tree
-  }
+export default function addLogo(tree) {
+  const logo = '<img src="/logo.svg" alt="Example">'
+  tree.match({ tag: 'site-logo' }, () => tree.parser(logo))
 }
 ```
 
 ## render
-> Tree method rendering tree to string inside plugins.
+
+Use `tree.render` to collect serialized SVGs while keeping them on the page.
 
 ```js
-export default function plugin(options = {}) {
-  return function (tree) {
-    var outherTree = ['\n', {tag: 'div', content: ['1']}, '\n\t', {tag: 'div', content: ['2']}, '\n']
-    var htmlWitchoutSpaceless = tree.render(outherTree).replace(/[\n|\t]/g, '')
-    return tree.parser(htmlWitchoutSpaceless)
-  }
+export default function collectIcons(tree) {
+  tree.match({ tag: 'svg' }, node => {
+    tree.messages.push({ type: 'icon', html: tree.render([node]) })
+    return node
+  })
 }
 ```
-
-[plugin-starter]: https://github.com/posthtml/posthtml-plugin-starter
