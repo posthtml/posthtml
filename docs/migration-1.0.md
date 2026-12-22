@@ -7,9 +7,9 @@ versions of these packages.
 
 ## Try the release candidate
 
-Once the candidate is published, test it on a branch with your existing
-templates and plugins. Keep your package manifest and lockfile together so you
-can restore the previous installation.
+Test the candidate on a branch with your existing templates and plugins.
+Keep your package manifest and lockfile together so you can restore the
+previous installation.
 
 ```sh
 npm install --save-dev --save-exact posthtml@1.0.0-rc.1
