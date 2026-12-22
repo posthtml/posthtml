@@ -46,10 +46,35 @@ console.log(result.html)
 
 | Where you have HTML | Example |
 | --- | --- |
+| A file or shell pipeline | [Remove development-only markup with a Node.js CLI](#cli-remove-development-only-markup) |
 | Vite entry points | [Remove test attributes during production builds](#strip-test-attributes-from-production-html-with-vite) |
 | Static output from Astro, Next.js or Nuxt | [Check every page for duplicate IDs with Node.js or `tsx`](docs/integrations.md#check-a-static-export) |
 | Eleventy pages | [Lazy-load embedded videos after template rendering](docs/integrations.md#transform-eleventy-pages) |
 | MJML email | [Make links absolute before sending](docs/integrations.md#prepare-links-in-mjml-email) |
+
+### CLI: remove development-only markup
+
+Save this as `strip-dev.mjs`. It reads one UTF-8 document from a file or standard input, removes elements marked `data-dev-only` along with their contents, and writes the HTML to standard output.
+
+```js
+import { readFile } from 'node:fs/promises'
+import { text } from 'node:stream/consumers'
+import posthtml from 'posthtml'
+
+const file = process.argv[2]
+const input = file ? await readFile(file, 'utf8') : await text(process.stdin)
+const stripDev = tree => tree.match({ attrs: { 'data-dev-only': true } }, () => '')
+
+const result = await posthtml([stripDev]).process(input)
+process.stdout.write(result.html)
+```
+
+```sh
+printf '%s\n' '<main>Hello</main><aside data-dev-only>Debug</aside>' | node strip-dev.mjs
+# <main>Hello</main>
+
+node strip-dev.mjs index.html > index.prod.html
+```
 
 ### Include a shared header in a static page
 
