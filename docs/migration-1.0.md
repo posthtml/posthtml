@@ -1,23 +1,23 @@
 # Migrating from PostHTML 0.17 to 1.0
 
-The 1.0 candidate uses the direct PostHTML parser and the JavaScript renderer.
+PostHTML 1.0 uses its own parser and the JavaScript renderer.
 An application that installs only PostHTML gets three production packages:
 `posthtml`, `posthtml-parser` and `posthtml-render`. Plugins may bring their own
 versions of these packages.
 
-## Try the release candidate
+## Upgrade
 
-Test the candidate on a branch with your existing templates and plugins.
+Test the upgrade on a branch with your existing templates and plugins.
 Keep your package manifest and lockfile together so you can restore the
 previous installation.
 
 ```sh
-npm install --save-dev --save-exact posthtml@1.0.0-rc.1
+npm install --save-dev posthtml@latest
 npm ls posthtml posthtml-parser posthtml-render
 ```
 
-The candidate pins `posthtml-parser@1.0.0-rc.1` and
-`posthtml-render@4.0.0-rc.1`. If you already depend on either package directly,
+PostHTML 1.0 depends on `posthtml-parser ^1.0.0` and
+`posthtml-render ^4.0.0`. If you already depend on either package directly,
 align that dependency as well. Check peer ranges before updating plugins.
 Older plugins can rely on a different export shape; avoid forcing a single
 parser version throughout the dependency tree.

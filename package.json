@@ -1,6 +1,6 @@
 {
   "name": "posthtml",
-  "version": "1.0.0-rc.1",
+  "version": "1.0.0",
   "description": "HTML/XML processor",
   "keywords": [
     "html",
@@ -23,8 +23,8 @@
     "node": "^20.19.0 || >=22.12.0"
   },
   "dependencies": {
-    "posthtml-parser": "1.0.0-rc.1",
-    "posthtml-render": "4.0.0-rc.1"
+    "posthtml-parser": "^1.0.0",
+    "posthtml-render": "^4.0.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
