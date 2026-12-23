@@ -1,3 +1,7 @@
+## 1.0.0 (2026-12-23)
+
+* Stable release. The code is the same as in 1.0.0-rc.1; the dependencies are now `posthtml-parser ^1.0.0` and `posthtml-render ^4.0.0`.
+
 ## 1.0.0-rc.1 (2026-12-22)
 
 ### PostHTML 1.0 release candidate

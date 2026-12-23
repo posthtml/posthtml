@@ -12,7 +12,7 @@ Requires Node.js `^20.19.0 || >=22.12.0`.
 npm i -D posthtml
 ```
 
-See the [PostHTML 1.0 migration guide](https://github.com/posthtml/posthtml/blob/master/docs/migration-1.0.md) for the release candidate, plugin compatibility and changes to HTML parsing.
+Upgrading from 0.x? See the [migration guide](https://github.com/posthtml/posthtml/blob/master/docs/migration-1.0.md) for plugin compatibility and changes to HTML parsing.
 
 ## Usage
 

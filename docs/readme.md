@@ -5,7 +5,7 @@ PostHTML transforms HTML/XML with JavaScript plugins. Start with the
 
 ## Reference
 
-- [Migrating to PostHTML 1.0](migration-1.0.md): release candidate, imports and output changes.
+- [Migrating to PostHTML 1.0](migration-1.0.md): upgrading from 0.17, imports and output changes.
 - [Build workflows](integrations.md): static exports, Eleventy and MJML email.
 - [Processor API](core.md): plugins, processing modes and options.
 - [Tree API](api.md): `walk` and `match`.
