@@ -152,6 +152,19 @@ describe('API', () => {
     })
 
     describe('RegExp', () => {
+      for (const tag of [/^div$/g, /div/y]) {
+        it(`matches each node independently with ${tag}`, () => {
+          const start = tag.sticky ? 1 : 0
+          tag.lastIndex = start
+          const result = posthtml(tree => {
+            tree.match({ tag }, () => ({ tag: 'span' }))
+          }).process('<div></div><div></div>', { sync: true })
+
+          expect(result.html).to.equal('<span></span><span></span>')
+          expect(tag.lastIndex).to.equal(start)
+        })
+      }
+
       it('String', done => {
         const html = '<div><!-- replace this --><header><div>Text</div></header></div>'
         const reference = '<div>RegExp cool!<header><div>Text</div></header></div>'

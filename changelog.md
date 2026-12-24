@@ -1,3 +1,7 @@
+## Unreleased
+
+* Match each node independently with global or sticky regular expressions in `tree.match()`, preserving the original `lastIndex`.
+
 ## 1.0.0 (2026-12-23)
 
 * Stable release. The code is the same as in 1.0.0-rc.1; the dependencies are now `posthtml-parser ^1.0.0` and `posthtml-render ^4.0.0`.
