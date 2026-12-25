@@ -261,6 +261,40 @@ describe('API', () => {
         }
       })
     })
+
+    describe('Null', () => {
+      it('skips null nodes left by an earlier walk or match callback', () => {
+        const result = posthtml([
+          tree => tree.match({ tag: 'script' }, () => null),
+          tree => tree.match({ tag: 'div' }, node => ({ ...node, tag: 'span' })),
+          tree => tree.match([{ tag: 'p' }, { tag: 'span' }], node => {
+            node.attrs = { class: 'kept' }
+            return node
+          })
+        ]).process('<script></script><div>hi</div>', { sync: true })
+
+        expect(result.html).to.equal('<span class="kept">hi</span>')
+      })
+
+      it('skips null entries inside content when matching nested objects', () => {
+        const result = posthtml([
+          tree => tree.match({ tag: 'b' }, () => null),
+          tree => tree.match({ content: [{ tag: 'span' }] }, node => ({
+            ...node,
+            tag: 'section'
+          }))
+        ]).process('<div><b></b><span>hi</span></div>', { sync: true })
+
+        expect(result.html).to.equal('<section><span>hi</span></section>')
+      })
+
+      it('matches null explicitly when the matcher is null', () => {
+        const tree = [null, { tag: 'div' }]
+
+        match.call(tree, null, () => 'replaced')
+        expect(tree).to.eql(['replaced', { tag: 'div' }])
+      })
+    })
   })
 
   describe('import API', () => {
