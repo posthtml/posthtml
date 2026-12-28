@@ -207,6 +207,19 @@ describe('Plugins', () => {
         .should.be.rejectedWith(Error, /FooBar/)
     )
 
+    it('should reject when a callback plugin throws after an asynchronous callback', () => {
+      const failure = new Error('plugin failure')
+
+      return posthtml()
+        .use((tree, done) => setImmediate(done, null, tree))
+        .use((tree, done) => {
+          if (tree[0].tag === 'div') throw failure
+          done(null, tree)
+        })
+        .process(html)
+        .should.be.rejectedWith(failure)
+    })
+
     it('should transform callback errors to rejects', () => {
       return posthtml()
         .use((_, cb) => { cb(new Error('FooBar')) })

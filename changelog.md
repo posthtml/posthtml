@@ -1,5 +1,7 @@
 ## Unreleased
 
+* Reject the processing promise when a callback plugin throws after a previous plugin calls its callback asynchronously.
+
 * Match each node independently with global or sticky regular expressions in `tree.match()`, preserving the original `lastIndex`.
 
 ## 1.0.0 (2026-12-23)
