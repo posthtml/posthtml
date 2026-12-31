@@ -251,6 +251,29 @@ describe('Plugins', () => {
         .should.be.rejectedWith(failure)
     })
 
+    for (const reason of [undefined, false, null, 0, '']) {
+      it(`should preserve a falsy rejection reason (${JSON.stringify(reason)}) and stop the pipeline`, async () => {
+        const plugins = [
+          () => ({ then (resolve, reject) { reject(reason) } }),
+          () => Promise.reject(reason)
+        ]
+
+        for (const plugin of plugins) {
+          let called = false
+          const result = posthtml()
+            .use(plugin)
+            .use(() => { called = true })
+            .process(html)
+
+          await result.then(
+            () => expect.fail('Expected processing to reject'),
+            error => expect(error).to.equal(reason)
+          )
+          expect(called).to.equal(false)
+        }
+      })
+    }
+
     it('should pass other rejects', () => {
       return posthtml()
         .use(() => Promise.reject(new Error('FooBar')))

@@ -1,6 +1,6 @@
 ## Unreleased
 
-* Wait for plugin thenables even when their `then` method returns nothing, and propagate their rejection errors.
+* Wait for plugin thenables even when their `then` method returns nothing, and preserve rejection reasons including `undefined` and `false`.
 
 ## 1.0.1 (2026-12-30)
 
