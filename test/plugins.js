@@ -227,6 +227,53 @@ describe('Plugins', () => {
         .should.be.rejectedWith(Error, /FooBar/)
     })
 
+    it('should wait for a thenable whose then method returns nothing', async () => {
+      const result = await posthtml()
+        .use(tree => ({
+          then (resolve) {
+            setImmediate(resolve, { tag: 'section', content: tree })
+          }
+        }))
+        .use(tree => { tree[0].tag = 'article' })
+        .process('<p>Hello</p>')
+
+      expect(result.html).to.eql('<article><p>Hello</p></article>')
+    })
+
+    it('should reject with the error from a thenable plugin', () => {
+      const failure = new Error('plugin failure')
+
+      return posthtml()
+        .use(() => ({
+          then (resolve, reject) { reject(failure) }
+        }))
+        .process(html)
+        .should.be.rejectedWith(failure)
+    })
+
+    for (const reason of [undefined, false, null, 0, '']) {
+      it(`should preserve a falsy rejection reason (${JSON.stringify(reason)}) and stop the pipeline`, async () => {
+        const plugins = [
+          () => ({ then (resolve, reject) { reject(reason) } }),
+          () => Promise.reject(reason)
+        ]
+
+        for (const plugin of plugins) {
+          let called = false
+          const result = posthtml()
+            .use(plugin)
+            .use(() => { called = true })
+            .process(html)
+
+          await result.then(
+            () => expect.fail('Expected processing to reject'),
+            error => expect(error).to.equal(reason)
+          )
+          expect(called).to.equal(false)
+        }
+      })
+    }
+
     it('should pass other rejects', () => {
       return posthtml()
         .use(() => Promise.reject(new Error('FooBar')))
