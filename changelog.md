@@ -1,3 +1,7 @@
+## Unreleased
+
+* Wait for plugin thenables even when their `then` method returns nothing, and preserve rejection reasons including `undefined` and `false`.
+
 ## 1.0.1 (2026-12-30)
 
 * Skip `null` nodes and `null` content entries in `tree.match()` instead of throwing a `TypeError` when comparing them against object or array matchers.
