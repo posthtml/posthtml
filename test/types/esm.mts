@@ -55,3 +55,18 @@ posthtml([
     tree.walk(() => 1);
   }
 ]);
+
+// A tree returned by the parser can be processed without parsing it again.
+const preParsed = parser('prefix <p>Hello</p>');
+const preParsedAsync: Promise<posthtml.Result<unknown>> = processor.process(preParsed, { skipParse: true });
+const preParsedSync: posthtml.Result<unknown> = processor.process(preParsed, { skipParse: true, sync: true });
+void preParsedAsync;
+void preParsedSync;
+// @ts-expect-error Array input is not valid when parsing is enabled.
+processor.process(preParsed);
+// @ts-expect-error Array input is not valid when skipParse is false.
+processor.process(preParsed, { skipParse: false });
+
+// Keep the existing fallback signature available to wrappers using Parameters.
+const forwardedArgs: Parameters<typeof processor.process> = ['<p>Hello</p>'];
+void processor.process(...forwardedArgs).then(result => result.html);

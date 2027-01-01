@@ -1,3 +1,7 @@
+## Unreleased
+
+* Types: accept the tree returned by the parser in `process()` when `skipParse: true`, in both synchronous and asynchronous modes.
+
 ## 1.0.1 (2026-12-30)
 
 * Skip `null` nodes and `null` content entries in `tree.match()` instead of throwing a `TypeError` when comparing them against object or array matchers.
