@@ -1,6 +1,7 @@
 ## Unreleased
 
 * Wait for plugin thenables even when their `then` method returns nothing, and preserve rejection reasons including `undefined` and `false`.
+* Types: accept the tree returned by the parser in `process()` when `skipParse: true`, in both synchronous and asynchronous modes.
 
 ## 1.0.1 (2026-12-30)
 

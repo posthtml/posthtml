@@ -1,4 +1,4 @@
-import type { Options as ParserOptions } from "posthtml-parser";
+import type { Options as ParserOptions, parser } from "posthtml-parser";
 import type { Options as RenderOptions } from "posthtml-render";
 
 type Maybe<T> = void | T;
@@ -108,6 +108,14 @@ declare namespace PostHTML {
     messages: TMessage[];
     use<TThis>(plugins: MaybeArray<Plugin<TThis>>): this;
     process(html: string, options: SyncOptions): Result<TMessage>;
+    process(
+      tree: ReturnType<typeof parser>,
+      options: SyncOptions & { skipParse: true }
+    ): Result<TMessage>;
+    process(
+      tree: ReturnType<typeof parser>,
+      options: Options & { skipParse: true }
+    ): Promise<Result<TMessage>>;
     process(html: string, options?: Options): Promise<Result<TMessage>>;
   }
 }
