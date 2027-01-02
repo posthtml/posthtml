@@ -1,5 +1,7 @@
 ## Unreleased
 
+* Give each `process()` call its own `messages` array, so synchronous, asynchronous and concurrent calls on the same processor instance no longer share messages ([#433](https://github.com/posthtml/posthtml/issues/433)). The processor instance's `messages` still refers to the messages of the most recently started call.
+
 * Wait for plugin thenables even when their `then` method returns nothing, and preserve rejection reasons including `undefined` and `false`.
 * Types: accept the tree returned by the parser in `process()` when `skipParse: true`, in both synchronous and asynchronous modes.
 
