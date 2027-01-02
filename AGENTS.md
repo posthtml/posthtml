@@ -84,7 +84,7 @@ CI checks on Node.js 24, then runs these packed tests on both minimum runtimes a
 - Tree helpers are synchronous and are attached to the root. Traversal callbacks can see text as well as elements; nested nodes are not automatically processor instances.
 - Parser defaults preserve case and entities. Comments/directives are strings; attribute and source-location behavior is part of the public contract. A `<plaintext>` element that runs to the end of the source carries `plaintext: true`, and the renderer emits nothing after it.
 - Renderer options control quoting, JSON attributes, boolean attributes, void tags and `tag: false` unwrapping. Test exact HTML rather than only checking that rendering succeeds.
-- Use a fresh processor for independent tests. `messages` is shared by all calls on an instance, and `options` and `source` hold the last call. Custom `parser` and `render` options are scoped to their `process()` call. Isolate override tests; fix state/reuse bugs as focused, reproduced changes rather than incidental dependency cleanup.
+- Use a fresh processor for independent tests. `messages` is scoped to each `process()` call; the instance's `messages`, `options` and `source` hold the last call. Custom `parser` and `render` options are scoped to their `process()` call. Isolate override tests; fix state/reuse bugs as focused, reproduced changes rather than incidental dependency cleanup.
 
 ## Commits and releases
 
